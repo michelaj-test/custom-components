@@ -1,7 +1,9 @@
-// this component add the mewssagge unavailable and hide the label "in library-use only" in items of unavailable volume" 06/02/2026 */
+/* add label delivery.code.unavailable to item if unavailable in location,
+ hide the label "Consultabile .." if item is unavailable 06/02/2026 */
 import { Component, ElementRef, Input, Renderer2, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { selectAvailabilityByHoldingId } from '../utils/fullDisplayRecordSelector';
 
@@ -21,36 +23,46 @@ export class NdeLocationItemComponent  {
    */
   @Input() statusMode: number = 0;
 
-  /**
-   * Testi configurabili.
-   * NB: Per mode 1 (store) NON tocchiamo la sinistra: lasciamo left undefined e right '' (così la destra può essere svuotata se vuoi, ma comunque viene nascosta).
-   */
-  @Input() textsByMode: { [mode: number]: { left?: string; right?: string } } = {
-    0: {},                 // lascia com'è
-    1: { right: '' },      // store → sinistra invariata, destra può essere blank (comunque nascosta)
-    2: { left: 'Non disponibile', right: '' } // subLocation → messaggio a sinistra e destra nascosta (default)
-  };
-
   /** In questi mode, la colonna destra dell'header viene nascosta. */
   @Input() hideRightInModes: number[] = [1, 2];
 
   @Input() private hostComponent!: any;
+  private unavailableText =
+      this.translate.instant('delivery.code.unavailable');
+
 
   itemstate: any = {};
 
   private store = inject(Store);
   private destroyRef = inject(DestroyRef);
 
-  private domObs?: MutationObserver;
-  private retryTimer?: any;
+  //private domObs?: MutationObserver;
   private patchDebounce?: any;
 
-  constructor(private el: ElementRef<HTMLElement>, private r2: Renderer2) {
+  constructor(private el: ElementRef<HTMLElement>, private r2: Renderer2, private translate: TranslateService) {
   }
+   /**
+   * Testi configurabili.
+   * NB: Per mode 1 (store) NON tocchiamo la sinistra: lasciamo left undefined e right '' (così la destra può essere svuotata se vuoi, ma comunque viene nascosta).
+   */
+  @Input() textsByMode: { [mode: number]: { left?: string; right?: string } } = {
+    0: {},                 // lascia com'è
+    1: { right: '' },      // store → sinistra invariata, destra può essere blank (comunque nascosta)
+    2: {
+      left: this.unavailableText,
+      right: ''
+    } // subLocation → messaggio a sinistra e destra nascosta (default)
+  };
 
   ngAfterViewInit(): void {
     this.itemstate = this.hostComponent?.item || {};
     const subLocationItem = (this.itemstate.secondarylocationname || '').toLowerCase();
+    const itemStatusName = (this.itemstate.itemstatusname || '').toLowerCase();
+
+    const hideDescriptionForStatus =
+      itemStatusName &&
+      !itemStatusName.includes('item in place') &&
+      !itemStatusName.includes('copia a scaffale');
 
     // 1) Pre-calcolo: candidato mode da subLocation (solo se NON prevale lo store)
     let candidateFromText: number | null = null;
@@ -92,28 +104,18 @@ export class NdeLocationItemComponent  {
 
     // Observer DOM locale con debounce
     this.attachDomObserver();
-    // evita un giro inutile di observer
-    this.applyPatchSafe('init-final');
   }
 
   ngOnDestroy(): void {
-    this.domObs?.disconnect();
-    if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.patchDebounce) clearTimeout(this.patchDebounce);
   }
 
   // ----------------- Observer locale -----------------
   private attachDomObserver() {
     const host = this.el.nativeElement;
-    this.domObs = new MutationObserver(() => {
-      if (this.patchDebounce) return;
-
-      this.patchDebounce = setTimeout(() => {
-        this.applyPatchSafe('mutation');
-        this.patchDebounce = null;
-      }, 50);
+    requestAnimationFrame(() => {
+      this.applyPatchSafe('initial-render');
     });
-    this.domObs.observe(host, { childList: true, subtree: true, characterData: false, attributes: false });
   }
 
   // ----------------- Patch applicata in contesto sicuro -----------------
@@ -132,22 +134,28 @@ export class NdeLocationItemComponent  {
     // 1) Risaliamo al contenitore dell’item
     const itemRoot =
       (me.closest('nde-location-item') as HTMLElement)
-      ?? (me.closest('mat-expansion-panel') as HTMLElement)
+      ?? (me.closest('cdk-accordion-item') as HTMLElement)
       ?? (me.parentElement as HTMLElement | null);
 
     if (!itemRoot) return;
 
     // 2) Troviamo i due span dell’header
-    const spans = itemRoot.querySelectorAll(
-      '.mat-expansion-panel-header .getit-items-brief-property span[ndetooltipifoverflow]'
-    ) as NodeListOf<HTMLElement>;
-
+    const spans = itemRoot.querySelectorAll('.getit-items-brief-property span') as NodeListOf<HTMLElement>;
     if (spans.length === 0) return;
 
     const cfg = this.textsByMode[this.statusMode] || {};
     const leftText  = cfg.left;
     const rightText = cfg.right;
-    const hideRight = this.hideRightInModes.includes(this.statusMode);
+    const itemStatusName = (this.itemstate.itemstatusname || '').toLowerCase();
+
+    const hideDescriptionForStatus =
+      itemStatusName &&
+      !itemStatusName.includes('item in place') &&
+      !itemStatusName.includes('copia a scaffale');
+
+    const hideRight =
+      this.hideRightInModes.includes(this.statusMode) ||
+      hideDescriptionForStatus;
 
     // Sinistra (spans[0]) → la modifichiamo SOLO se leftText è definito e non vuoto
     const leftSpan = spans[0];
