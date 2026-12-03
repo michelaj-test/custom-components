@@ -16,33 +16,20 @@
   </button>
 
   <div class="unimi-links-dropdown" *ngIf="isOpen">
-    <ul class="unimi-links-list">
-     <li>
-      <a href="https://sba.unimi.it/it/chi-siamo/notizie-ed-eventi?title=&field_c_n_area_disciplinare_target_id=All&field_c_n_categoria_news_target_id=42" 
-         class="unimi-links-item" 
-         target="_blank" 
-         rel="noopener noreferrer"
-         aria-label="Novità (apre una nuova finestra)">
-         Novità
+  <ul class="unimi-links-list">
+
+    <li *ngFor="let link of links">
+      <a
+        [href]="link.url"
+        class="unimi-links-item"
+        target="_blank"
+        [title]="link.label"
+        rel="noopener noreferrer">
+
+        {{ link.label }}
+
       </a>
     </li>
-    <li>
-      <a href="https://sba.unimi.it/it/guide-e-corsi/tutorial?title=&field_c_n_target_tutorial_target_id=All&field_c_n_argomenti_tutorial_target_id=28" 
-         class="unimi-links-item" 
-         target="_blank" 
-         rel="noopener noreferrer"
-         aria-label="Tutorial Minerva (apre una nuova finestra)">
-         Tutorial
-      </a>
-    </li>
-    <li>
-      <a href="https://sba.unimi.it/it/guide-e-corsi/i-corsi-dello-sba/bibliodoc" 
-         class="unimi-links-item" 
-         target="_blank" 
-         rel="noopener noreferrer"
-         aria-label="BiblioDOC (apre una nuova finestra)">
-         BiblioDOC
-      </a>
-    </li></ul>
-  </div>
+
+  </ul>
 </div>
