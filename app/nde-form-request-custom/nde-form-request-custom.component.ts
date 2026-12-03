@@ -1,6 +1,7 @@
-//this component remove the chooseType field and hide citationType for the Purchase Form.
-// For the ILL form, reset the library list, make it mandatory, and reorder it.
-import { Component, Input} from '@angular/core';
+//this component orders the list of libraries in ILL form and hide citationType 
+// from purchase form  
+import { Component, Input, DestroyRef, inject} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -8,7 +9,8 @@ import { TranslateService } from '@ngx-translate/core';
   selector: 'custom-nde-form-request-custom',
   standalone: true,
   imports: [],
-  template: ''
+  templateUrl: './nde-form-request-custom.component.html',
+  styleUrl: './nde-form-request-custom.component.scss'
 })
 export class NdeFormRequestCustomComponent {
   private observer?: MutationObserver;
@@ -16,6 +18,7 @@ export class NdeFormRequestCustomComponent {
   private citationTimeout?: any;
   constructor(private translate: TranslateService) {}
   @Input() hostComponent!: any;
+  private destroyRef = inject(DestroyRef);
 
   ngAfterViewInit() {
     const field = this.hostComponent?.field;
@@ -23,16 +26,11 @@ export class NdeFormRequestCustomComponent {
     const key = field?.key;
 
     if (!field || !form || !key) return;
-    if (!['owner', 'citationType', 'physicalChooseType'].includes(key)) return;
+    if (!['owner', 'citationType'].includes(key)) return;
 
     switch (key) {
       case 'citationType':
         this.removeCitationTypeField();
-        break;
-
-      case 'physicalChooseType':
-        // nascondi a livello dati (più robusto del DOM)
-        field.hide = true;
         break;
 
       case 'owner':
@@ -40,8 +38,10 @@ export class NdeFormRequestCustomComponent {
         field.defaultValue = null;
         this.setupOwnerField(field, form);       
         // ✅ FIX: aggiorna quando cambia lingua
-        this.translate.onLangChange.subscribe(() => {
-          setTimeout(() => this.addOwnerHelpText(), 50);
+        this.translate.onLangChange
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            setTimeout(() => this.addOwnerHelpText(), 50);
         });
         this.addOwnerHelpText();   // ✅ per aggiungere il testo sotto il campo
         break;
@@ -209,3 +209,4 @@ export class NdeFormRequestCustomComponent {
     this.citationObserver = undefined;
   }
 }
+
