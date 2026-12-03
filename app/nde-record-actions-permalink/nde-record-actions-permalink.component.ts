@@ -1,10 +1,17 @@
 //this component add permalink button in result records buttons
-import { Component, Input, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { Subject, firstValueFrom, Observable  } from 'rxjs';
-import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+import { Subject, firstValueFrom, Observable, timer } from 'rxjs';
+import {
+  distinctUntilChanged,
+  map,
+  takeUntil,
+  filter,
+  take,
+  timeout
+} from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { NdeCustomPermalinkDialogComponent } from '../nde-custom-permalink-dialog/nde-custom-permalink-dialog.component';
 import { selectRouterUrl, selectQueryParams } from '../utils/fullDisplayRecordSelector';
@@ -45,24 +52,24 @@ export class NdeRecordActionsPermalinkComponent {
   
   private readonly store = inject(Store);
   private readonly dialog = inject(MatDialog);
-  private cd = inject(ChangeDetectorRef);
+  private permalinkRequest?: Promise<string | undefined>;
 
   private destroy$ = new Subject<void>();
 
   permalink = '';
   docid = '';
+  recordContext = false;
   
 // Seleziona direttamente il docid e evita switchMap.
   private readonly docid$ = this.store.select(selectQueryParams).pipe(
     map((params: any) => params['docid'] ?? ''),
     distinctUntilChanged()
   );
+  
 
   readonly routerUrl$ = this.store.select(selectRouterUrl);
 
   ngOnInit() {
-    
-    this.waitForRecordContext();
     this.docid$
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -82,16 +89,24 @@ export class NdeRecordActionsPermalinkComponent {
 
   
   ngOnDestroy(): void {
+
     this.destroy$.next();
     this.destroy$.complete();
   }
 
+  
   async openPermalink(): Promise<void> {
     if (!this.permalink) {
-      const short = await this.getShortPermalinkFromService();
+      const short = await this.getOrCreatePermalink();
+
       if (short && this.isValidUrl(short)) {
         this.permalink = short;
       }
+    }
+
+    if (!this.permalink) {
+      console.warn('[Permalink] Impossibile generare il permalink.');
+      return;
     }
 
     this.dialog.open(NdeCustomPermalinkDialogComponent, {
@@ -99,19 +114,6 @@ export class NdeRecordActionsPermalinkComponent {
       autoFocus: false,
       data: { permalink: this.permalink }
     });
-  }
-
-  //check per far comparire subito il bottone
-  private waitForRecordContext() {
-   const interval = setInterval(() => {
-    // Se ora ho un record completo (pnx + context)
-    if (this.resolveDocFromHost()) {
-      clearInterval(interval);
-
-      // Forza Angular a rinfrescare il componente
-      this.cd.detectChanges();
-    }
-   }, 120); // 120 ms = leggerissimo, quasi zero impatto
   }
 
 
@@ -126,43 +128,68 @@ export class NdeRecordActionsPermalinkComponent {
     return hasPnx && hasContext ? { pnx: c.pnx!, context: c.context! } : undefined;
   }
 
-  
-  private async getShortPermalinkFromService(): Promise<string | undefined> {
-    try {
-      const ps = await this.waitForPermalinkService();
 
-      const item = this.resolveDocFromHost();
-      if (item) {
-        const url = await firstValueFrom(ps.shortPermalink!(item));
-        return url;
-      }
-    } catch (e) {
-      console.warn('[Permalink] errore service');
+  private getOrCreatePermalink(): Promise<string | undefined> {
+    if (this.permalink) {
+      return Promise.resolve(this.permalink);
     }
 
-    return undefined;
+    if (!this.permalinkRequest) {
+      this.permalinkRequest = this.getShortPermalinkFromService()
+        .finally(() => {
+          this.permalinkRequest = undefined;
+        });
+    }
+
+    return this.permalinkRequest;
   }
+  
+  private async getShortPermalinkFromService():
+    Promise<string | undefined> {
+    try {
+      const ps = await this.waitForPermalinkService();
+      const item = this.resolveDocFromHost();
+
+      if (!item || !ps.shortPermalink) {
+        return undefined;
+      }
+
+      return await firstValueFrom(ps.shortPermalink(item));
+    } catch {
+      return undefined;
+    }
+  } 
+
   //per non far comparire il bottone nella header del menù a scomparsa per smartphone:
-  isRecordContext(): boolean {
-    // è "record actions" solo se c'è un doc completo
-    return !!this.resolveDocFromHost();
+  ngOnChanges() {
+    this.recordContext = !!this.resolveDocFromHost();
   }
+
 
   private isValidUrl(url: string): boolean {
     try { new URL(url); return true; } catch { return false; }
   }
   
 
+  
   private waitForPermalinkService(): Promise<PermalinkService> {
-   return new Promise((resolve) => {
-    const interval = setInterval(() => {
-      const ps = this.hostComponent?.recordActionsService?.printAction?.permalinkService;
-
-      if (ps && typeof ps.shortPermalink === 'function') {
-        clearInterval(interval);
-        resolve(ps);
-      }
-    }, 120);
-   });
+    return firstValueFrom(
+      timer(0, 200).pipe(
+        map(() =>
+          this.hostComponent
+            ?.recordActionsService
+            ?.printAction
+            ?.permalinkService
+        ),
+        filter(
+          (ps): ps is PermalinkService =>
+            !!ps && typeof ps.shortPermalink === 'function'
+        ),
+        take(1),
+        timeout({ first: 10000 }),
+        takeUntil(this.destroy$)
+      )
+    );
   }
+
 }
