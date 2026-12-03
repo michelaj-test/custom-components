@@ -7,14 +7,14 @@
       <path d="M12.6799 24.2886L4.67993 16.2886L12.6799 8.28857L14.5466 10.2219L9.81327 14.9552H26.0133V17.6219H9.81327L14.5466 22.3552L12.6799 24.2886Z"></path>
     </svg>
        <span class="back-text">
-       Torna alla ricerca in Ateneo
+        {{ 'ndeExpandOption.backtolocal.btn' | translate }}
        </span>
     </span>
 
     <span class="expand-text-custom">
-      Non hai ancora trovato quello che cerchi?
+      {{ 'ndeExpandOption.send_link_part1' | translate }}
       <a href="/nde/blankIll?lang=it&vid=39UMI_INST%3AVU_NDE_ELISA" class="expand-link-custom">
-      Clicca qui per inviare una richiesta
+      {{ 'ndeExpandOption.send_link_part2' | translate }}
       </a>
     </span>
 
@@ -23,12 +23,16 @@
   <ng-template #collapsedView>
 
     <span>
-      Non hai trovato quello che cerchi?
+      {{ 'ndeExpandOption.expand.part1' | translate }}
 
     <span class="expand-link-custom" (click)="onExpandClick()">
-      Clicca qui per espandere la ricerca fuori Ateneo
+       {{ 'ndeExpandOption.expand.part2' | translate }}
     </span>
     </span>
+
+  </ng-template>
+
+</div>
 
   </ng-template>
 
