@@ -32,12 +32,12 @@ export class NdeLocationItemComponent  {
 
 
   itemstate: any = {};
+  private animationFrameId?: number;
+
 
   private store = inject(Store);
   private destroyRef = inject(DestroyRef);
 
-  //private domObs?: MutationObserver;
-  private patchDebounce?: any;
 
   constructor(private el: ElementRef<HTMLElement>, private r2: Renderer2, private translate: TranslateService) {
   }
@@ -58,11 +58,6 @@ export class NdeLocationItemComponent  {
     this.itemstate = this.hostComponent?.item || {};
     const subLocationItem = (this.itemstate.secondarylocationname || '').toLowerCase();
     const itemStatusName = (this.itemstate.itemstatusname || '').toLowerCase();
-
-    const hideDescriptionForStatus =
-      itemStatusName &&
-      !itemStatusName.includes('item in place') &&
-      !itemStatusName.includes('copia a scaffale');
 
     // 1) Pre-calcolo: candidato mode da subLocation (solo se NON prevale lo store)
     let candidateFromText: number | null = null;
@@ -106,14 +101,10 @@ export class NdeLocationItemComponent  {
     this.attachDomObserver();
   }
 
-  ngOnDestroy(): void {
-    if (this.patchDebounce) clearTimeout(this.patchDebounce);
-  }
 
   // ----------------- Observer locale -----------------
   private attachDomObserver() {
-    const host = this.el.nativeElement;
-    requestAnimationFrame(() => {
+    this.animationFrameId = requestAnimationFrame(() => {
       this.applyPatchSafe('initial-render');
     });
   }
@@ -186,5 +177,11 @@ export class NdeLocationItemComponent  {
   private setText(el: HTMLElement, text: string) {
     el.textContent = text;
   }
+  ngOnDestroy(): void {
+
+    if (this.animationFrameId !== undefined) {
+      cancelAnimationFrame(this.animationFrameId);
+    }
+}
 
 }
