@@ -45,32 +45,42 @@ export class NdeMainMenuDialogCustomComponent {
 
   private tryMoveComponent() {
     const targetClass = '.show-more-main-menu-out-wrapper';
-    const target = document.querySelector(targetClass);
 
-    if (target) {
-      this.performMove(target);
-    } else {
-      // Se non c'è, osserviamo il body finché non appare il menu
-      this.observer = new MutationObserver((mutations, obs) => {
-        const lateTarget = document.querySelector(targetClass);
-        if (lateTarget) {
-          this.performMove(lateTarget);
-          obs.disconnect(); // Smettiamo di osservare una volta fatto
-        }
-      });
+   const tryMove = (): boolean => {
+      const target = document.querySelector(targetClass);
 
-      this.observer.observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-    }
+      if (!target) return false;
+
+      return this.performMove(target);
+    };
+
+    if (tryMove()) return;
+
+    this.observer = new MutationObserver(() => {
+      if (tryMove()) {
+        this.observer?.disconnect();
+        this.observer = null;
+      }
+    });
+
+    this.observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
   }
 
-  private performMove(target: Element) {
+  private performMove(target: Element): boolean {
     const dialogActions = target.querySelector('mat-dialog-actions');
-    if (dialogActions) {
-      this.renderer.insertBefore(target, this.el.nativeElement, dialogActions.nextSibling);
-    }
+
+    if (!dialogActions) return false;
+
+    this.renderer.insertBefore(
+      target,
+      this.el.nativeElement,
+      dialogActions.nextSibling
+    );
+
+    return true;
   }
 
   ngOnDestroy() {
@@ -84,4 +94,5 @@ export class NdeMainMenuDialogCustomComponent {
     this.isOpen = !this.isOpen;
   }
 }
+
 
