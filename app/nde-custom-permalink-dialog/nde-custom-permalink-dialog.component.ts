@@ -1,5 +1,5 @@
 //this component create the dialog window for added permalink link
-import { Component, Inject} from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider'
@@ -26,6 +26,9 @@ export class NdeCustomPermalinkDialogComponent {
   copied: boolean = false; 
   tooltipLabel = '';
   ariaLabel = '';
+  copyLabel = '';
+  copiedLabel = '';
+  closeTooltip = '';
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: { permalink: string },
@@ -37,6 +40,10 @@ export class NdeCustomPermalinkDialogComponent {
     // Imposta i testi iniziali
     this.tooltipLabel = this.translate.instant('nui.permalink.button');
     this.ariaLabel = this.tooltipLabel;
+    this.closeTooltip= this.translate.instant('nde.actions.closeTooltip');
+    this.copyLabel = this.translate.instant('nde.permalink.copyButton');
+    this.copiedLabel = this.translate.instant('nde.permalink.copiedButton');
+
   }
 
   copyPermalink() {
@@ -58,6 +65,3 @@ export class NdeCustomPermalinkDialogComponent {
     });
   }
 }
-
-
-
