@@ -1,6 +1,4 @@
-//this component add the list of related title under the location section and hide the library locations for multi volume works
-//only at this satisfied conditions: work diplay.type is "book", 
-//field "OpSup" (opera superiore) is not null and related titles has "contains" term.
+//this component add related title list ander the location section and hide the locations
 import { Component, Input, NgZone, ChangeDetectorRef, Renderer2, ElementRef } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { combineLatest, Subject } from 'rxjs';
@@ -102,6 +100,7 @@ export class NdeGetitMultiVolumeComponent {
       essentialParams.set('search_scope', queryParams?.['search_scope'] || 'MyInst_and_CI');
       essentialParams.set('tab', queryParams?.['tab'] || 'Everything');
       essentialParams.set('context', queryParams?.['context'] || 'L');
+      essentialParams.set('hideTopNavigation', 'true');
       essentialParams.set('lang', this.translate.currentLang || 'it');
 
       // 3) Costruisci i link solo per le relations che contengono 'contains'
@@ -125,13 +124,11 @@ export class NdeGetitMultiVolumeComponent {
   // >>> NEW: centralizziamo la logica che (1) aggiorna la variabile e
   // (2) aggiunge/rimuove la classe CSS sul parent <nde-get-it>
   private setHideLocations(active: boolean): void {
-    if (this.hideLocationsList === active) return; // evita operazioni inutili
-
     this.hideLocationsList = active;
 
-    if (!this.ndeGetIt) {
-      this.ndeGetIt = this.el.nativeElement.closest('nde-get-it') as HTMLElement | null || undefined;
-    }
+    // Recupera sempre il contenitore attuale
+    this.ndeGetIt = this.el.nativeElement.closest('nde-get-it') as HTMLElement | null || undefined;
+
     if (!this.ndeGetIt) return;
 
     if (active) {
