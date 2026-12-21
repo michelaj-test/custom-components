@@ -1,29 +1,84 @@
-<div class="cdk-overlay-container"><div class="cdk-overlay-backdrop cdk-overlay-dark-backdrop cdk-overlay-backdrop-showing">
-</div><div class="cdk-global-overlay-wrapper" dir="ltr" style="justify-content: center; align-items: center;">
-<div id="cdk-overlay-4" class="cdk-overlay-pane mat-mdc-dialog-panel" style="position: static;">
-<div tabindex="0" class="cdk-visually-hidden cdk-focus-trap-anchor" aria-hidden="true"></div>
-<div class="mat-mdc-dialog-inner-container mdc-dialog__container">
-<div class="mat-mdc-dialog-surface mdc-dialog__surface">
-<div class="flex-row flex-layout-space-between dialog-padding-space permalink-header">
-<h4 class="mat-title-medium text-uppercase">Permalink</h4>
-<mat-dialog-actions class="custom-close-button">
-<button mat-icon-button mat-dialog-close aria-label="Close"> 
-        <mat-icon role="img" class="mat-icon notranslate grey-icon-color mat-icon-no-color ng-star-inserted" aria-hidden="true" data-mat-icon-type="svg" data-mat-icon-name="Close-dialog"><svg height="100%" viewBox="0 -960 960 960" width="100%" fit="" preserveAspectRatio="xMidYMid meet" focusable="false"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"></path></svg></mat-icon>
-    </button> <!----></mat-dialog-actions></div>
-<mat-divider _ngcontent-ng-c1742074232="" role="separator" class="mat-divider nde-divider mat-divider-horizontal" aria-orientation="horizontal">
-</mat-divider>
-<div class="copy-to-clipboard-cont flex-row flex-layout-space-end permalink-container-custom">
-<div class="ng-star-inserted"> {{ data.permalink }}</div>
-<button mat-icon-button
-        (click)="copyPermalink()"
-        [matTooltip]="tooltipLabel"
-        [attr.aria-label]="ariaLabel">
-  <mat-icon *ngIf="!copied">content_copy</mat-icon>
-  <div *ngIf="copied" class="mat-icon">
-    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
-        <path d="M0.5 13.1563L6.27032 18.9266L7.72581 17.4608L1.96581 11.7008M23.0342 5.07373L12.1129 16.0053L7.81871 11.7008L6.34258 13.1563L12.1129 18.9266L24.5 6.53954M18.6574 6.53954L17.2019 5.07373L10.6471 11.6286L12.1129 13.0841L18.6574 6.53954Z" fill="var(--sys-primary)"></path>
-    </svg>
-</div>
+<div class="dialog-conainer-custom">
+
+  <!-- Intestazione -->
+  <div class="flex-row permalink-header">
+
+    <h4 class="mat-title-medium text-uppercase">Permalink</h4>
+
+    <div class="custom-close-button">
+        <button
+            mat-icon-button
+            mat-dialog-close
+            class="mat-icon grey-icon-color"
+            [matTooltip]="closeTooltip"
+            [attr.aria-label]="closeTooltip">
+
+            <mat-icon class="grey-icon-color">
+             <svg
+                width="18"
+                height="18"
+                viewBox="0 -960 960 960"
+                focusable="false"
+                aria-hidden="true"
+                style="display: block; margin: auto;">
+                <path
+                    fill="currentColor"
+                    d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z">
+                </path>
+             </svg>
+            </mat-icon>
+
+        </button>
+    </div>
+
+  </div>
+
+  <mat-divider class="nde-divider"></mat-divider>
+
+  <!-- Permalink e pulsante copia -->
+  <div class="copy-to-clipboard-cont flex-row flex-layout-space-end permalink-container-custom">
+
+    <div class="permalink-text">{{ data.permalink }}</div>
+
+  <button
+    mat-button
+    (click)="copyPermalink()"
+    [matTooltip]="tooltipLabel"
+    class="permalink-copy-button"
+    [attr.aria-label]="ariaLabel">
+
+    <span class="flex-row gap-025">
+
+        <mat-icon *ngIf="!copied" class="nde-mat-icon-size-medium">
+            <svg
+                height="100%"
+                width="100%"
+                viewBox="0 0 19 22"
+                focusable="false"
+                aria-hidden="true">
+                <path
+                    fill="currentColor"
+                    d="M13.7632 0H2.39474C1.35263 0 0.5 0.9 0.5 2V16H2.39474V2H13.7632V0ZM16.6053 4H6.18421C5.14211 4 4.28947 4.9 4.28947 6V20C4.28947 21.1 5.14211 22 6.18421 22H16.6053C17.6474 22 18.5 21.1 18.5 20V6C18.5 4.9 17.6474 4 16.6053 4ZM16.6053 20H6.18421V6H16.6053V20Z">
+                </path>
+            </svg>
+        </mat-icon>
+
+        <span *ngIf="copied" class="mat-icon">
+      <!-- Mantieni qui il tuo SVG originale di conferma -->
+        <svg viewBox="0 0 24 24" fill="none"
+           xmlns="http://www.w3.org/2000/svg"
+           style="width: 100%; height: 100%;">
+            <path
+            d="M0.5 13.1563L6.27032 18.9266L7.72581 17.4608L1.96581 11.7008M23.0342 5.07373L12.1129 16.0053L7.81871 11.7008L6.34258 13.1563L12.1129 13.0841L18.6574 6.53954Z"
+            fill="var(--sys-primary)">
+            </path>
+        </svg>
+        </span>
+
+        <span>{{ copied ? 'Copiato' : 'Copia' }}</span>
+
+    </span>
+
 </button>
 
 
