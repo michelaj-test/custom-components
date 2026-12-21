@@ -1,6 +1,5 @@
 //IMPORTI I COMPONENTI
 import { NdeLocationItemComponent } from "../nde-location-item/nde-location-item.component";
-import { NdePurchaseRequestCustomComponent } from "../nde-purchase-request-custom/nde-purchase-request-custom.component";
 import { NdeFormRequestCustomComponent } from "../nde-form-request-custom/nde-form-request-custom.component";
 import { NdeGetitMultiVolumeComponent } from "../nde-getit-multi-volume/nde-getit-multi-volume.component";
 import { NdeRequestCardPurchaseComponent } from "../nde-request-card-purchase/nde-request-card-purchase.component";
@@ -18,11 +17,7 @@ export const selectorComponentMap = new Map<string, any>([
     ['nde-fetch-item-bottom', NdeCitationLinkerReorderComponent],
     //aggiunge logo SBA nella header:
     ['nde-logo-bottom', NdeLogoSBAComponent],
-    //elimina alcune voci dalla lista biblioteche del form acquisti:
-    ['nde-blank-alma-purchase-request-bottom', NdePurchaseRequestCustomComponent],
-    //elimina alcune voci dalla lista biblioteche del form acquisti, per modulo precompilato:
-    ['nde-base-request-form-bottom', NdePurchaseRequestCustomComponent],
-    //per il form acquisti nasconde  il campo citaionType,
+    //per il form acquisti nasconde  il campo citaionType e rimuove alcune biblioteche dalla lista,
     // per il form ILL resetta la lista biblioteche, la segna obbligatoria e la riordina:
     ['nde-formly-general-wrapper-bottom', NdeFormRequestCustomComponent],
     //elimina la request card di "proponi acquisto" per gli articoli non in catalogo:
