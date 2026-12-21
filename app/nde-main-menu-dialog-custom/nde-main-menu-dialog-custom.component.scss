@@ -1,3 +1,4 @@
+/* Contenitore principale */
 .unimi-links-menu {
   position: relative;
   font-family: inherit;
@@ -45,6 +46,7 @@
   width: 14px;
   height: 14px;
   color: currentColor;
+  fill: currentColor;
 }
 
 /* Freccia dropdown */
@@ -85,8 +87,9 @@
 }
 
 /* Responsive: nasconde su desktop */
-@media (min-width: 601px) {
+@media (min-width: 600px) {
   .unimi-links-menu {
     display: none;
   }
 }
+
